@@ -1,4 +1,5 @@
 ﻿using CSharpPracticum.Common;
+using CSharpPracticum.Tasks.Level1;
 
 namespace CSharpPracticum.Menu;
 
@@ -17,6 +18,7 @@ public class MenuRunner
         var level1Tasks = new List<ITask>
         {
             // сюда таски по одному
+            new Task01_HelloWorld(),
         };
 
         _level1Menu = new LevelMenu("уровень 1: базовый", level1Tasks);

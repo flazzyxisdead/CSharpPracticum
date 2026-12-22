@@ -7,8 +7,4 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
-  <ItemGroup>
-    <Folder Include="Tasks\Level 1\" />
-  </ItemGroup>
-
 </Project>
