@@ -2,80 +2,50 @@
 
 namespace CSharpPracticum.Tasks.Level2;
 
+/// <summary>
+/// Задание 22: params-метод и его перегрузка
+/// </summary>
 public class Task22_ParamsCalculator : ITask
 {
-    public string Title => "математика с переменной длиной (params)";
+    /// <summary>Название задания</summary>
+    public string Title => "params-метод + перегрузка";
 
-    public string Description => "написать методы Sum, Average, Min, Max с использованием params double[]";
+    /// <summary>Описание задания</summary>
+    public string Description => "Написать метод суммы с params и его перегрузку для обычного массива.";
 
-    /// <summary>требования</summary>
+    /// <summary>Требования</summary>
     public string[] Requirements => new[]
     {
-        "реализовать методы Sum, Average, Min, Max с параметром params double[] numbers",
-        "если аргументов нет (пустой вызов) — вернуть 0, не падать",
-        "продемонстрировать вызов с 0, 1 и 5 аргументами"
+        "Sum(params int[] numbers) — сумма произвольного числа чисел",
+        "Перегрузка Sum(int[] numbers) — та же логика для массива",
+        "Продемонстрировать: Sum(1, 2, 3), Sum(new[] {1, 2, 3}), Sum()",
+        "Пустой вызов — вернуть 0"
     };
 
-    /// <summary>подсказка</summary>
-    public string Hint => "ключевое слово params, проверка numbers.Length == 0";
+    /// <summary>Подсказка</summary>
+    public string Hint => "params int[], перегрузка методов";
 
-    /// <summary>хапуск</summary>
+    /// <summary>Запуск задания</summary>
     public void Run()
     {
-        Console.WriteLine("1. вызов без аргументов ():");
-        PrintStats();
+        int res1 = Sum(1, 2, 3);
+        int res2 = Sum(new[] { 1, 2, 3 });
+        int res3 = Sum();
 
-        Console.WriteLine("\n2. вызов с 1 аргументом (15.5):");
-        PrintStats(15.5);
-
-        Console.WriteLine("\n3. вызов с 5 аргументами (10, 25.5, 4, 80, 12.5):");
-        PrintStats(10, 25.5, 4, 80, 12.5);
+        Console.WriteLine($"Sum(1, 2, 3)         = {res1}");
+        Console.WriteLine($"Sum(new[] {{1, 2, 3}}) = {res2}");
+        Console.WriteLine($"Sum()                = {res3}");
     }
 
-    private void PrintStats(params double[] numbers)
+    private int Sum(params int[] numbers)
     {
-        Console.WriteLine($"   sum = {Sum(numbers)}, average = {Average(numbers):F2}, min = {Min(numbers)}, max = {Max(numbers)}");
-    }
+        if (numbers == null || numbers.Length == 0) return 0;
 
-    private double Sum(params double[] numbers)
-    {
-        if (numbers.Length == 0) return 0;
-
-        double sum = 0;
-        foreach (double n in numbers)
+        int total = 0;
+        foreach (int n in numbers)
         {
-            sum += n;
+            total += n;
         }
-        return sum;
-    }
-
-    private double Average(params double[] numbers)
-    {
-        if (numbers.Length == 0) return 0;
-        return Sum(numbers) / numbers.Length;
-    }
-
-    private double Min(params double[] numbers)
-    {
-        if (numbers.Length == 0) return 0;
-
-        double min = numbers[0];
-        for (int i = 1; i < numbers.Length; i++)
-        {
-            if (numbers[i] < min) min = numbers[i];
-        }
-        return min;
-    }
-
-    private double Max(params double[] numbers)
-    {
-        if (numbers.Length == 0) return 0;
-
-        double max = numbers[0];
-        for (int i = 1; i < numbers.Length; i++)
-        {
-            if (numbers[i] > max) max = numbers[i];
-        }
-        return max;
+        return total;
     }
 }

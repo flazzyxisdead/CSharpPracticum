@@ -3,62 +3,93 @@
 namespace CSharpPracticum.Tasks.Level2;
 
 /// <summary>
-/// потокобезопасный одиночка (singleton) для логирования
+/// Модель студента с сортировкой по умолчанию по среднему баллу (убывание)
 /// </summary>
-public sealed class Logger
+public class Student : IComparable<Student>
 {
-    private static readonly Lazy<Logger> _instance = new Lazy<Logger>(() => new Logger());
-    private readonly List<string> _logs = new List<string>();
+    /// <summary>Имя студента</summary>
+    public string Name { get; set; }
 
-    /// <summary>единственный экземпляр логгера</summary>
-    public static Logger Instance => _instance.Value;
+    /// <summary>Средний балл</summary>
+    public double AverageGrade { get; set; }
 
-    private Logger() { }
-
-    /// <summary>записать сообщение в лог</summary>
-    public void Log(string message)
+    /// <summary>Конструктор студента</summary>
+    public Student(string name, double averageGrade)
     {
-        string entry = $"[{DateTime.Now:HH:mm:ss}] {message}";
-        _logs.Add(entry);
-        Console.WriteLine(entry);
+        Name = name;
+        AverageGrade = averageGrade;
     }
 
-    /// <summary>получить все записи</summary>
-    public List<string> GetAllLogs() => _logs;
+    /// <summary>Сортировка по среднему баллу по убыванию</summary>
+    public int CompareTo(Student? other)
+    {
+        if (other == null) return 1;
+        return other.AverageGrade.CompareTo(AverageGrade);
+    }
+
+    /// <summary>Строковое представление студента</summary>
+    public override string ToString() => $"{Name,-15} | Средний балл: {AverageGrade:F2}";
 }
 
 /// <summary>
-/// 27 заданка паттерн singleton
+/// Компаратор для сортировки студентов по имени (по алфавиту)
+/// </summary>
+public class ByNameComparer : IComparer<Student>
+{
+    /// <summary>Сравнение двух студентов по имени</summary>
+    public int Compare(Student? x, Student? y)
+    {
+        if (x == null || y == null) return 0;
+        return string.Compare(x.Name, y.Name, StringComparison.OrdinalIgnoreCase);
+    }
+}
+
+/// <summary>
+/// Задание 27: IComparable / IComparer для Student
 /// </summary>
 public class Task27_SingletonLogger : ITask
 {
-    public string Title => "паттерн singleton (Logger)";
+    /// <summary>Название задания</summary>
+    public string Title => "IComparable / IComparer<T> для Student";
 
-    public string Description => "реализовать потокобезопасный класс Logger по паттерну Singleton и проверить единственность экземпляра";
+    /// <summary>Описание задания</summary>
+    public string Description => "Реализовать сортировку студентов по среднему баллу (IComparable) и по имени (IComparer).";
 
-    /// <summary>требования</summary>
+    /// <summary>Требования</summary>
     public string[] Requirements => new[]
     {
-        "приватный конструктор и статическое свойство Instance (через Lazy<T>)",
-        "метод Log(string message)",
-        "проверить ReferenceEquals(Logger.Instance, Logger.Instance) == true"
+        "Класс Student: Name, AverageGrade",
+        "IComparable<Student> — сортировка по среднему баллу (по убыванию)",
+        "IComparer<Student> ByNameComparer — сортировка по имени",
+        "Продемонстрировать обе сортировки на List<Student>"
     };
 
-    /// <summary>подсказка</summary>
-    public string Hint => "Lazy<T>, private constructor, object.ReferenceEquals";
+    /// <summary>Подсказка</summary>
+    public string Hint => "IComparable<T>, IComparer<T>, List.Sort()";
 
-    /// <summary>запуск</summary>
+    /// <summary>Запуск задания</summary>
     public void Run()
     {
-        Logger log1 = Logger.Instance;
-        Logger log2 = Logger.Instance;
+        List<Student> students = new List<Student>
+        {
+            new Student("Смирнов Алексей", 4.2),
+            new Student("Абрамова Анна", 4.9),
+            new Student("Кузнецов Иван", 3.8),
+            new Student("Белова Мария", 4.6)
+        };
 
-        Console.WriteLine($"оба объекта ссылаются на один экземпляр: {ReferenceEquals(log1, log2)}\n");
+        students.Sort();
+        Console.WriteLine("--- Сортировка по среднему баллу (убывание, IComparable) ---");
+        foreach (Student s in students)
+        {
+            Console.WriteLine(s);
+        }
 
-        log1.Log("запуск модуля авторизации");
-        log2.Log("пользователь вошёл в систему");
-        log1.Log("загрузка настроек завершена");
-
-        Console.WriteLine($"\nвсего записей в общем логе: {Logger.Instance.GetAllLogs().Count}");
+        students.Sort(new ByNameComparer());
+        Console.WriteLine("\n--- Сортировка по имени (алфавит, ByNameComparer) ---");
+        foreach (Student s in students)
+        {
+            Console.WriteLine(s);
+        }
     }
 }

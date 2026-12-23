@@ -1,82 +1,85 @@
-﻿using System.Text.Json;
-using System.Xml.Serialization;
+﻿using System.Text;
 using CSharpPracticum.Common;
 
 namespace CSharpPracticum.Tasks.Level2;
 
 /// <summary>
-/// модель книги для сериализации в JSON и XML
+/// Обёртка над StreamWriter с реализацией IDisposable
 /// </summary>
-public class BookItem
+public class FileWriter : IDisposable
 {
-    /// <summary>название книги</summary>
-    public string Title { get; set; } = "";
+    private readonly StreamWriter _writer;
+    private bool _disposed = false;
 
-    /// <summary>автор</summary>
-    public string Author { get; set; } = "";
+    /// <summary>Открывает файл для записи</summary>
+    public FileWriter(string path, bool append = false)
+    {
+        _writer = new StreamWriter(path, append, Encoding.UTF8);
+    }
 
-    /// <summary>год издания</summary>
-    public int Year { get; set; }
+    /// <summary>Записывает строку в файл</summary>
+    public void WriteLine(string text)
+    {
+        _writer.WriteLine(text);
+    }
+
+    /// <summary>Освобождает ресурсы и закрывает поток файла</summary>
+    public void Dispose()
+    {
+        if (!_disposed)
+        {
+            _writer.Dispose();
+            _disposed = true;
+            Console.WriteLine("  [Dispose] Файл успешно закрыт.");
+        }
+    }
 }
 
 /// <summary>
-/// 31 заданка сериализация в JSON и XML
+/// Задание 31: IDisposable + using
 /// </summary>
 public class Task31_JsonXmlSerialization : ITask
 {
-    public string Title => "сериализация: JSON + XML";
+    /// <summary>Название задания</summary>
+    public string Title => "IDisposable + using";
 
-    public string Description => "сериализовать список объектов BookItem в JSON и XML, вывести оба формата и десериализовать обратно";
+    /// <summary>Описание задания</summary>
+    public string Description => "Реализовать IDisposable для класса FileWriter и показать работу блока using и using-декларации.";
 
-    /// <summary>требования</summary>
+    /// <summary>Требования</summary>
     public string[] Requirements => new[]
     {
-        "класс BookItem с 3+ свойствами и параметром-конструктором по умолчанию",
-        "сериализовать список из 3 объектов в JSON (System.Text.Json) и XML (XmlSerializer)",
-        "вывести оба формата в консоль и восстановить объекты обратно"
+        "Класс FileWriter с полем StreamWriter и методом Dispose()",
+        "Продемонстрировать использование через классический блок using (...)",
+        "Дополнительно: продемонстрировать using-декларацию (C# 8+, using var)"
     };
 
-    /// <summary>подсказка</summary>
-    public string Hint => "JsonSerializer, XmlSerializer, StringWriter, StringReader";
+    /// <summary>Подсказка</summary>
+    public string Hint => "IDisposable, Dispose(), using (...), using var";
 
-    /// <summary>запуск</summary>
+    /// <summary>Запуск задания</summary>
     public void Run()
     {
-        List<BookItem> books = new List<BookItem>
-        {
-            new BookItem { Title = "CLR via C#", Author = "Джеффри Рихтер", Year = 2012 },
-            new BookItem { Title = "Чистый код", Author = "Роберт Мартин", Year = 2008 },
-            new BookItem { Title = "Паттерны проектирования", Author = "Эрих Гамма", Year = 1994 }
-        };
+        string filePath = Path.Combine(Path.GetTempPath(), "task31_disposable.txt");
 
-        // 1. JSON
-        JsonSerializerOptions options = new JsonSerializerOptions
+        Console.WriteLine("1. Запись через классический блок using:");
+        using (FileWriter fw = new FileWriter(filePath, false))
         {
-            WriteIndented = true,
-            Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
-        };
-        string json = JsonSerializer.Serialize(books, options);
-        Console.WriteLine("=== JSON ===");
-        Console.WriteLine(json);
-
-        List<BookItem>? fromJson = JsonSerializer.Deserialize<List<BookItem>>(json);
-        Console.WriteLine($"Восстановлено из JSON: {fromJson?.Count ?? 0} книг (первая: {fromJson?[0].Title})\n");
-
-        // 2. XML
-        XmlSerializer xmlSerializer = new XmlSerializer(typeof(List<BookItem>));
-        string xml;
-        using (StringWriter sw = new StringWriter())
-        {
-            xmlSerializer.Serialize(sw, books);
-            xml = sw.ToString();
+            fw.WriteLine("Первая запись через блок using.");
         }
-        Console.WriteLine("=== XML ===");
-        Console.WriteLine(xml);
 
-        using (StringReader sr = new StringReader(xml))
-        {
-            List<BookItem>? fromXml = (List<BookItem>?)xmlSerializer.Deserialize(sr);
-            Console.WriteLine($"Восстановлено из XML: {fromXml?.Count ?? 0} книг (первая: {fromXml?[0].Title})");
-        }
+        Console.WriteLine("\n2. Повторная запись через using var (декларация C# 8+):");
+        WriteWithUsingVar(filePath);
+
+        Console.WriteLine("\nСодержимое файла после закрытия:");
+        Console.WriteLine(File.ReadAllText(filePath));
+
+        File.Delete(filePath);
+    }
+
+    private void WriteWithUsingVar(string path)
+    {
+        using var fw = new FileWriter(path, true);
+        fw.WriteLine("Вторая запись через using var.");
     }
 }

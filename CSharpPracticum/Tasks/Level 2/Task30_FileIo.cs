@@ -1,81 +1,100 @@
-﻿using System.Text;
-using CSharpPracticum.Common;
+﻿using CSharpPracticum.Common;
 
 namespace CSharpPracticum.Tasks.Level2;
 
 /// <summary>
-/// работа с файлами (чтение, запись, подсчёт)
+/// Исключение при недостатке средств на счёте
+/// </summary>
+public class InsufficientFundsException : Exception
+{
+    /// <summary>Конструктор с текстом ошибки</summary>
+    public InsufficientFundsException(string message) : base(message) { }
+}
+
+/// <summary>
+/// Банковский счёт с пополнением и снятием
+/// </summary>
+public class BankAccount
+{
+    private decimal _balance;
+
+    /// <summary>Текущий баланс (только для чтения)</summary>
+    public decimal Balance => _balance;
+
+    /// <summary>Конструктор с начальным балансом</summary>
+    public BankAccount(decimal initialBalance = 0)
+    {
+        _balance = initialBalance;
+    }
+
+    /// <summary>Пополнение счёта</summary>
+    public void Deposit(decimal amount)
+    {
+        if (amount <= 0)
+        {
+            Console.WriteLine("Сумма пополнения должна быть больше 0.");
+            return;
+        }
+        _balance += amount;
+        Console.WriteLine($"Пополнение на {amount} руб. Текущий баланс: {_balance} руб.");
+    }
+
+    /// <summary>Снятие средств со счёта</summary>
+    public void Withdraw(decimal amount)
+    {
+        if (amount > _balance)
+        {
+            throw new InsufficientFundsException($"Недостаточно средств! Баланс: {_balance} руб., попытка снять: {amount} руб.");
+        }
+        _balance -= amount;
+        Console.WriteLine($"Снятие {amount} руб. Остаток: {_balance} руб.");
+    }
+}
+
+/// <summary>
+/// Задание 30: BankAccount + свой Exception
 /// </summary>
 public class Task30_FileIo : ITask
 {
-    public string Title => "работа с файлами (File, StreamReader/Writer)";
+    /// <summary>Название задания</summary>
+    public string Title => "BankAccount + свой Exception";
 
-    public string Description => "записать 5–10 строк в файл, прочитать их обратно и посчитать строки, слова и символы";
+    /// <summary>Описание задания</summary>
+    public string Description => "Реализовать банковский счёт (Deposit, Withdraw) с собственным исключением InsufficientFundsException.";
 
-    /// <summary>требования</summary>
+    /// <summary>Требования</summary>
     public string[] Requirements => new[]
     {
-        "записать 5–10 строк текста в файл (кодировка UTF-8)",
-        "прочитать обратно и посчитать количество строк, слов и символов",
-        "проверить существование файла (File.Exists) и удалить временный файл в конце"
+        "Класс BankAccount с приватным балансом",
+        "Методы Deposit(decimal) и Withdraw(decimal)",
+        "Свой класс InsufficientFundsException : Exception",
+        "Withdraw бросает исключение, если сумма больше баланса"
     };
 
-    /// <summary>подсказка</summary>
-    public string Hint => "StreamWriter, StreamReader, File.Exists, File.Delete, Encoding.UTF8";
+    /// <summary>Подсказка</summary>
+    public string Hint => "class InsufficientFundsException : Exception, try / catch";
 
-    /// <summary>зщапуск</summary>
+    /// <summary>Запуск задания</summary>
     public void Run()
     {
-        string filePath = Path.Combine(Path.GetTempPath(), "practicum_task30_test.txt");
+        BankAccount account = new BankAccount(500m);
+        Console.WriteLine($"Счёт открыт. Начальный баланс: {account.Balance} руб.\n");
 
-        string[] sampleLines =
-        {
-            "первая строка тестового файла",
-            "вторая строка для проверки кодировки UTF-8",
-            "C# — объектно-ориентированный язык программирования",
-            "работа с потоками ввода-вывода через StreamWriter и StreamReader",
-            "пятая завершающая строка документа"
-        };
+        account.Deposit(1000m);
 
-        // 1. запись в файл
-        using (StreamWriter writer = new StreamWriter(filePath, false, Encoding.UTF8))
+        try
         {
-            foreach (string line in sampleLines)
-            {
-                writer.WriteLine(line);
-            }
+            Console.WriteLine("\nПопытка снять 700 руб.:");
+            account.Withdraw(700m);
+
+            Console.WriteLine("\nПопытка снять 1200 руб. (больше остатка):");
+            account.Withdraw(1200m);
         }
-        Console.WriteLine($"файл создан: {filePath}");
-
-        // 2. проверка существования и чтение
-        if (!File.Exists(filePath))
+        catch (InsufficientFundsException ex)
         {
-            Console.WriteLine("ошибка: файл не найден");
-            return;
+            Console.WriteLine($"[Исключение поймано]: {ex.Message}");
         }
 
-        int lineCount = 0;
-        int wordCount = 0;
-        int charCount = 0;
-
-        Console.WriteLine("\nсодержимое файла:");
-        using (StreamReader reader = new StreamReader(filePath, Encoding.UTF8))
-        {
-            string? line;
-            while ((line = reader.ReadLine()) != null)
-            {
-                Console.WriteLine($"  {line}");
-                lineCount++;
-                charCount += line.Length;
-                string[] words = line.Split(new[] { ' ', ',', '.', '—', '-' }, StringSplitOptions.RemoveEmptyEntries);
-                wordCount += words.Length;
-            }
-        }
-
-        Console.WriteLine($"\nстатистика: строк = {lineCount}, слов = {wordCount}, символов = {charCount}");
-
-        // 3. очистка временного файла
-        File.Delete(filePath);
-        Console.WriteLine($"временный файл удалён. существует сейчас: {File.Exists(filePath)}");
+        Console.WriteLine($"\nИтоговый баланс счёта: {account.Balance} руб.");
     }
 }

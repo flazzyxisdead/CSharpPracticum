@@ -3,93 +3,105 @@
 namespace CSharpPracticum.Tasks.Level2;
 
 /// <summary>
-/// абстрактный класс животного
+/// Базовый абстрактный класс животного
 /// </summary>
 public abstract class Animal
 {
-    /// <summary>кличка</summary>
+    /// <summary>Кличка животного</summary>
     public string Name { get; set; }
 
-    /// <summary>конструктор</summary>
+    /// <summary>Конструктор животного</summary>
     protected Animal(string name)
     {
         Name = name;
     }
 
-    /// <summary>издать звук</summary>
+    /// <summary>Издать звук</summary>
     public abstract string MakeSound();
 
-    /// <summary>инфа</summary>
-    public virtual void PrintInfo()
+    /// <summary>Строковое представление животного</summary>
+    public override string ToString()
     {
-        Console.WriteLine($"{GetType().Name} по кличке {Name} говорит: {MakeSound()}");
+        return $"{GetType().Name} по имени {Name}";
     }
 }
 
-/// <summary>шабака</summary>
+/// <summary>Собака</summary>
 public class Dog : Animal
 {
-    /// <summary>конструктор шабаки</summary>
+    /// <summary>Конструктор собаки</summary>
     public Dog(string name) : base(name) { }
 
-    /// <summary>хав хав шабаки</summary>
-    public override string MakeSound() => "гав гав!";
+    /// <summary>Звук собаки</summary>
+    public override string MakeSound() => "Гав-гав!";
 }
 
-/// <summary>кiшка</summary>
+/// <summary>Кошка</summary>
 public class Cat : Animal
 {
-    /// <summary>конструктор кiшки</summary>
+    /// <summary>Конструктор кошки</summary>
     public Cat(string name) : base(name) { }
 
-    /// <summary>мяуканье кiшки</summary>
-    public override string MakeSound() => "мяу!";
+    /// <summary>Звук кошки</summary>
+    public override string MakeSound() => "Мяу!";
 }
 
-/// <summary>корова</summary>
-public class Cow : Animal
+/// <summary>Птица</summary>
+public class Bird : Animal
 {
-    /// <summary>конструктор коровы</summary>
-    public Cow(string name) : base(name) { }
+    /// <summary>Конструктор птицы</summary>
+    public Bird(string name) : base(name) { }
 
-    /// <summary>мычание коровы</summary>
-    public override string MakeSound() => "Мууу!";
+    /// <summary>Звук птицы</summary>
+    public override string MakeSound() => "Чирик-чирик!";
+
+    /// <summary>Полёт птицы</summary>
+    public void Fly()
+    {
+        Console.WriteLine($"  -> {Name} взлетает в небо!");
+    }
 }
 
 /// <summary>
-/// 24 заданка ООП (наследование и полиморфизм)
+/// Задание 24: ООП: Animal -> Dog/Cat/Bird
 /// </summary>
 public class Task24_AnimalsOop : ITask
 {
-    public string Title => "ООП: иерархия животных (полиморфизм)";
+    /// <summary>Название задания</summary>
+    public string Title => "ООП: Animal -> Dog/Cat/Bird";
 
-    public string Description => "создать базовый класс Animal и наследников Dog, Cat, Cow; вызвать методы через коллекцию базового типа";
+    /// <summary>Описание задания</summary>
+    public string Description => "Построить иерархию животных с абстрактным классом Animal и наследниками Dog, Cat, Bird.";
 
-    /// <summary>требования</summary>
+    /// <summary>Требования</summary>
     public string[] Requirements => new[]
     {
-        "абстрактный класс Animal с виртуальными/абстрактными методами",
-        "минимум 3 наследника: Dog, Cat, Cow",
-        "собрать в List<Animal> и вызвать методы в цикле (полиморфизм)"
+        "Абстрактный класс Animal: свойство Name, абстрактный MakeSound(), переопределённый ToString()",
+        "Классы Dog, Cat, Bird — наследники, реализуют MakeSound()",
+        "Bird дополнительно имеет метод Fly()",
+        "Продемонстрировать полиморфизм в цикле по List<Animal>"
     };
 
-    /// <summary>подсказка</summary>
-    public string Hint => "abstract, virtual, override, List<Animal>";
+    /// <summary>Подсказка</summary>
+    public string Hint => "abstract, override, ToString(), List<Animal>";
 
-    /// <summary>запуск</summary>
+    /// <summary>Запуск задания</summary>
     public void Run()
     {
         List<Animal> animals = new List<Animal>
         {
-            new Dog("шарик"),
-            new Cat("жмурка"),
-            new Cow("бурёнка"),
-            new Dog("рекс")
+            new Dog("Бобик"),
+            new Cat("Барсик"),
+            new Bird("Кеша")
         };
 
         foreach (Animal animal in animals)
         {
-            animal.PrintInfo();
+            Console.WriteLine($"{animal} говорит: {animal.MakeSound()}");
+            if (animal is Bird bird)
+            {
+                bird.Fly();
+            }
         }
     }
 }
