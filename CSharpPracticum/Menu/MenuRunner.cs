@@ -67,6 +67,7 @@ public class MenuRunner
             // таски 3 перед коммитом сюда
             new Task36_ListDuplicates(),
             new Task37_FibonacciMemo(),
+            new Task38_ListVsLinkedList(),
         };
 
         _level1Menu = new LevelMenu("Уровень 1: Базовый", level1Tasks);
