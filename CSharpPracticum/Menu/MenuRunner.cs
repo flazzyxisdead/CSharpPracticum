@@ -1,6 +1,7 @@
 ﻿using CSharpPracticum.Common;
 using CSharpPracticum.Tasks.Level1;
 using CSharpPracticum.Tasks.Level2;
+using CSharpPracticum.Tasks.Level3;
 
 namespace CSharpPracticum.Menu;
 
@@ -11,6 +12,7 @@ public class MenuRunner
 {
     private readonly LevelMenu _level1Menu;
     private readonly LevelMenu _level2Menu;
+    private readonly LevelMenu _level3Menu;
 
     /// <summary>
     /// Инициализация меню и регистрация заданий
@@ -19,7 +21,6 @@ public class MenuRunner
     {
         var level1Tasks = new List<ITask>
         {
-            /// <summary>таски сюда перед каждым коммитом</summary>
             new Task01_HelloWorld(),
             new Task02_Primitives(),
             new Task03_Calculator(),
@@ -39,7 +40,6 @@ public class MenuRunner
 
         var level2Tasks = new List<ITask>
         {
-            // таски 2 перед коммитом сюда
             new Task16_StringExtensions(),
             new Task17_StringBuilderBenchmark(),
             new Task18_TryParseVsTryCatch(),
@@ -62,8 +62,29 @@ public class MenuRunner
             new Task35_GitAdvanced()
         };
 
+        var level3Tasks = new List<ITask>
+        {
+            // таски 3 перед коммитом сюда
+            new Task36_ListDuplicates(),
+            new Task37_FibonacciMemo(),
+            new Task38_ListVsLinkedList(),
+            new Task39_YieldEvenGenerator(),
+            new Task40_AsyncDownload(),
+            new Task41_TaskWhenAll(),
+            new Task42_CancellationToken(),
+            new Task43_CatchOrder(),
+            new Task44_TodoListJson(),
+            new Task45_LibraryAndTests(),
+            new Task46_GitStash(),
+            new Task47_GitRebaseSquash(),
+            new Task48_GitTags(),
+            new Task49_GitReflog(),
+            new Task50_GitBisect()
+        };
+
         _level1Menu = new LevelMenu("Уровень 1: Базовый", level1Tasks);
         _level2Menu = new LevelMenu("Уровень 2: Средний", level2Tasks);
+        _level3Menu = new LevelMenu("Уровень 3: Продвинутый", level3Tasks);
     }
 
     /// <summary>
@@ -91,8 +112,7 @@ public class MenuRunner
                     _level2Menu.Show();
                     break;
                 case "3":
-                    Console.WriteLine("Уровень пока в разработке. Нажмите Enter...");
-                    Console.ReadLine();
+                    _level3Menu.Show();
                     break;
                 case "0":
                 case "q":
