@@ -3,101 +3,102 @@
 namespace CSharpPracticum.Tasks.Level2;
 
 /// <summary>
-/// аргументы события изменения температуры
+/// Типы уведомлений
 /// </summary>
-public class TemperatureEventArgs : EventArgs
+public enum NotificationType
 {
-    /// <summary>старая температура</summary>
-    public double OldTemp { get; }
-
-    /// <summary>новая температура</summary>
-    public double NewTemp { get; }
-
-    /// <summary>конструктор аргументов</summary>
-    public TemperatureEventArgs(double oldTemp, double newTemp)
-    {
-        OldTemp = oldTemp;
-        NewTemp = newTemp;
-    }
+    /// <summary>Электронная почта</summary>
+    Email,
+    /// <summary>СМС-сообщение</summary>
+    Sms,
+    /// <summary>Push-уведомление</summary>
+    Push
 }
 
 /// <summary>
-/// датчик температуры с событием
+/// Интерфейс уведомления
 /// </summary>
-public class TemperatureSensor
+public interface INotification
 {
-    private double _temperature = 20.0;
+    /// <summary>Отправить сообщение</summary>
+    void Send(string message);
+}
 
-    /// <summary>событие изменения температуры</summary>
-    public event EventHandler<TemperatureEventArgs>? TemperatureChanged;
+/// <summary>Отправка по Email</summary>
+public class EmailNotification : INotification
+{
+    /// <summary>Отправка Email</summary>
+    public void Send(string message) => Console.WriteLine($"[Email] Отправлено письмо: {message}");
+}
 
-    /// <summary>текущая температура</summary>
-    public double Temperature
+/// <summary>Отправка по SMS</summary>
+public class SmsNotification : INotification
+{
+    /// <summary>Отправка SMS</summary>
+    public void Send(string message) => Console.WriteLine($"[SMS] Отправлено сообщение: {message}");
+}
+
+/// <summary>Отправка Push</summary>
+public class PushNotification : INotification
+{
+    /// <summary>Отправка Push</summary>
+    public void Send(string message) => Console.WriteLine($"[Push] Всплывающее уведомление: {message}");
+}
+
+/// <summary>
+/// Фабрика создания уведомлений
+/// </summary>
+public static class NotificationFactory
+{
+    /// <summary>Создаёт нужный объект уведомления по типу</summary>
+    public static INotification Create(NotificationType type)
     {
-        get => _temperature;
-        set
+        switch (type)
         {
-            if (_temperature != value)
-            {
-                double old = _temperature;
-                _temperature = value;
-                TemperatureChanged?.Invoke(this, new TemperatureEventArgs(old, _temperature));
-            }
+            case NotificationType.Email:
+                return new EmailNotification();
+            case NotificationType.Sms:
+                return new SmsNotification();
+            case NotificationType.Push:
+                return new PushNotification();
+            default:
+                throw new ArgumentException("Неизвестный тип уведомления");
         }
     }
 }
 
 /// <summary>
-/// 29 заданка делегаты и события
+/// Задание 29: Паттерн «Фабрика» (уведомления)
 /// </summary>
 public class Task29_DelegatesEvents : ITask
 {
-    public string Title => "Делегаты и события (датчик температуры)";
+    /// <summary>Название задания</summary>
+    public string Title => "Паттерн «Фабрика» (уведомления)";
 
-    public string Description => "реализовать TemperatureSensor с событием TemperatureChanged и двумя подписчиками";
+    /// <summary>Описание задания</summary>
+    public string Description => "Реализовать NotificationFactory.Create(NotificationType) для Email, Sms и Push уведомлений.";
 
-    /// <summary>требования</summary>
+    /// <summary>Требования</summary>
     public string[] Requirements => new[]
     {
-        "класс TemperatureSensor с событием EventHandler<TemperatureEventArgs>",
-        "два подписчика: экранный вывод и тревога при температуре > 30°C",
-        "продемонстрировать подписку (+=) и отписку (-=)"
+        "Интерфейс INotification с методом Send(string message)",
+        "Реализации: EmailNotification, SmsNotification, PushNotification",
+        "NotificationFactory.Create(NotificationType type) возвращает нужную реализацию",
+        "enum NotificationType { Email, Sms, Push }"
     };
 
-    /// <summary>подсказка</summary>
-    public string Hint => "event EventHandler<T>, EventArgs, += и -=";
+    /// <summary>Подсказка</summary>
+    public string Hint => "interface INotification, static class NotificationFactory, switch";
 
-    /// <summary>Запуск</summary>
+    /// <summary>Запуск задания</summary>
     public void Run()
     {
-        TemperatureSensor sensor = new TemperatureSensor();
+        INotification email = NotificationFactory.Create(NotificationType.Email);
+        INotification sms = NotificationFactory.Create(NotificationType.Sms);
+        INotification push = NotificationFactory.Create(NotificationType.Push);
 
-        // подписчик 1: обычный вывод
-        void DisplayHandler(object? sender, TemperatureEventArgs e)
-        {
-            Console.WriteLine($"[дисплей] температура изменилась: {e.OldTemp}°C -> {e.NewTemp}°C");
-        }
-
-        // подписчик 2: тревога при перегреве
-        void AlarmHandler(object? sender, TemperatureEventArgs e)
-        {
-            if (e.NewTemp > 30.0)
-            {
-                Console.WriteLine($"[ТРЕВОГА!] критический перегрев: {e.NewTemp}°C!");
-            }
-        }
-
-        sensor.TemperatureChanged += DisplayHandler;
-        sensor.TemperatureChanged += AlarmHandler;
-
-        Console.WriteLine("устанавливаем 25°C:");
-        sensor.Temperature = 25.0;
-
-        Console.WriteLine("\nустанавливаем 35°C:");
-        sensor.Temperature = 35.0;
-
-        Console.WriteLine("\nотписываем тревогу (-=) и ставим 38°C:");
-        sensor.TemperatureChanged -= AlarmHandler;
-        sensor.Temperature = 38.0;
+        email.Send("Ваш заказ №104 подтверждён.");
+        sms.Send("Код подтверждения: 4819");
+        push.Send("У вас новое сообщение!");
     }
 }
