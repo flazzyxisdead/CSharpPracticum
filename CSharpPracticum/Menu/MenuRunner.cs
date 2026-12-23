@@ -48,7 +48,8 @@ public class MenuRunner
             new Task21_EnumSwitch(),
             new Task22_ParamsCalculator(),
             new Task23_NullableDemo(),
-
+            new Task24_AnimalsOop(),
+            new Task25_ShapesSorting(),
         };
 
         _level1Menu = new LevelMenu("Уровень 1: Базовый", level1Tasks);
