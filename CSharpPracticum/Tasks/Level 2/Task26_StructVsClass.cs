@@ -3,88 +3,91 @@
 namespace CSharpPracticum.Tasks.Level2;
 
 /// <summary>
-/// структура точки (значимый тип — value type)
+/// Интерфейс стратегии расчёта скидки
 /// </summary>
-public struct PointStruct
+public interface IDiscountStrategy
 {
-    /// <summary>координата X</summary>
-    public int X { get; set; }
+    /// <summary>Применить скидку к цене</summary>
+    decimal Apply(decimal price);
+}
 
-    /// <summary>координата Y</summary>
-    public int Y { get; set; }
+/// <summary>Без скидки (0%)</summary>
+public class NoDiscount : IDiscountStrategy
+{
+    /// <summary>Возвращает цену без изменений</summary>
+    public decimal Apply(decimal price) => price;
+}
 
-    /// <summary>конструктор структуры</summary>
-    public PointStruct(int x, int y)
+/// <summary>VIP-скидка (10%)</summary>
+public class VipDiscount : IDiscountStrategy
+{
+    /// <summary>Уменьшает цену на 10%</summary>
+    public decimal Apply(decimal price) => price * 0.90m;
+}
+
+/// <summary>Промо-скидка (20%)</summary>
+public class PromoDiscount : IDiscountStrategy
+{
+    /// <summary>Уменьшает цену на 20%</summary>
+    public decimal Apply(decimal price) => price * 0.80m;
+}
+
+/// <summary>
+/// Калькулятор цены, использующий выбранную стратегию
+/// </summary>
+public class PriceCalculator
+{
+    private readonly IDiscountStrategy _strategy;
+
+    /// <summary>Конструктор с передачей стратегии</summary>
+    public PriceCalculator(IDiscountStrategy strategy)
     {
-        X = x;
-        Y = y;
+        _strategy = strategy;
+    }
+
+    /// <summary>Расчёт итоговой цены</summary>
+    public decimal Calculate(decimal basePrice)
+    {
+        return _strategy.Apply(basePrice);
     }
 }
 
 /// <summary>
-/// класс точки (ссылочный тип — reference type)
-/// </summary>
-public class PointClass
-{
-    /// <summary>координата X</summary>
-    public int X { get; set; }
-
-    /// <summary>координата Y</summary>
-    public int Y { get; set; }
-
-    /// <summary>конструктор класса</summary>
-    public PointClass(int x, int y)
-    {
-        X = x;
-        Y = y;
-    }
-}
-
-/// <summary>
-/// 26 заданка разница между struct и class
+/// Задание 26: Паттерн «Стратегия» (скидки)
 /// </summary>
 public class Task26_StructVsClass : ITask
 {
-    public string Title => "Struct vs Class (value vs reference type)";
+    /// <summary>Название задания</summary>
+    public string Title => "Паттерн «Стратегия» (скидки)";
 
-    public string Description => "наглядно показать разницу при копировании и передаче в метод структуры и класса";
+    /// <summary>Описание задания</summary>
+    public string Description => "Реализовать калькулятор скидок через паттерн «Стратегия» (NoDiscount, VipDiscount 10%, PromoDiscount 20%).";
 
-    /// <summary>требования</summary>
+    /// <summary>Требования</summary>
     public string[] Requirements => new[]
     {
-        "создать struct PointStruct и class PointClass с координатами X, Y",
-        "показать копирование (p2 = p1) и изменение p2",
-        "показать передачу в метод без ref и с ref"
+        "Интерфейс IDiscountStrategy с методом Apply(decimal price)",
+        "Реализации: NoDiscount, VipDiscount (10%), PromoDiscount (20%)",
+        "Класс PriceCalculator, принимающий стратегию в конструкторе",
+        "Продемонстрировать расчёт цены с каждой стратегией"
     };
 
-    /// <summary>подсказка</summary>
-    public string Hint => "struct (value type), class (reference type), модификатор ref";
+    /// <summary>Подсказка</summary>
+    public string Hint => "interface IDiscountStrategy, композиция в PriceCalculator";
 
-    /// <summary>Запуск</summary>
+    /// <summary>Запуск задания</summary>
     public void Run()
     {
-        Console.WriteLine("--- 1. кеопирование (p2 = p1) ---");
-        PointStruct s1 = new PointStruct(10, 20);
-        PointStruct s2 = s1; // копируется значение
-        s2.X = 99;
-        Console.WriteLine($"struct: s1.X = {s1.X}, s2.X = {s2.X} (оригинал не изменился)");
+        decimal price = 1000m;
+        Console.WriteLine($"Базовая цена товара: {price} руб.\n");
 
-        PointClass c1 = new PointClass(10, 20);
-        PointClass c2 = c1; // копируется ссылка на тот же объект в памяти
-        c2.X = 99;
-        Console.WriteLine($"class:  c1.X = {c1.X}, c2.X = {c2.X} (изменились оба)");
+        PriceCalculator calcNo = new PriceCalculator(new NoDiscount());
+        Console.WriteLine($"NoDiscount (0%):    {calcNo.Calculate(price)} руб.");
 
-        Console.WriteLine("\n--- 2. передача в метод без ref ---");
-        ChangeStruct(s1);
-        ChangeClass(c1);
-        Console.WriteLine($"после метода без ref: s1.X = {s1.X} (не изменился), c1.X = {c1.X} (изменился)");
+        PriceCalculator calcVip = new PriceCalculator(new VipDiscount());
+        Console.WriteLine($"VipDiscount (10%):  {calcVip.Calculate(price)} руб.");
 
-        Console.WriteLine("\n--- 3. передача структуры в метод с ref ---");
-        ChangeStructByRef(ref s1);
-        Console.WriteLine($"после метода с ref:   s1.X = {s1.X} (изменился)");
+        PriceCalculator calcPromo = new PriceCalculator(new PromoDiscount());
+        Console.WriteLine($"PromoDiscount (20%): {calcPromo.Calculate(price)} руб.");
     }
-
-    private void ChangeStruct(PointStruct p) => p.X = 500;
-    private void ChangeClass(PointClass p) => p.X = 500;
-    private void ChangeStructByRef(ref PointStruct p) => p.X = 500;
 }
