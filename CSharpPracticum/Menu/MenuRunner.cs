@@ -71,7 +71,7 @@ public class MenuRunner
             new Task39_YieldEvenGenerator(),
             new Task40_AsyncDownload(),
             new Task41_TaskWhenAll(),
-
+            new Task42_CancellationToken(),
 
 
 
