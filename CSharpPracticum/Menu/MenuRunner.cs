@@ -43,6 +43,7 @@ public class MenuRunner
             new Task16_StringExtensions(),
             new Task17_StringBuilderBenchmark(),
             new Task18_TryParseVsTryCatch(),
+            new Task19_CustomStackQueue(),
 
         };
 
