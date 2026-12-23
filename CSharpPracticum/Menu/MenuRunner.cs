@@ -75,7 +75,11 @@ public class MenuRunner
             new Task43_CatchOrder(),
             new Task44_TodoListJson(),
             new Task45_LibraryAndTests(),
-
+            new Task46_GitStash(),
+            new Task47_GitRebaseSquash(),
+            new Task48_GitTags(),
+            new Task49_GitReflog(),
+            new Task50_GitBisect()
         };
 
         _level1Menu = new LevelMenu("Уровень 1: Базовый", level1Tasks);
