@@ -73,7 +73,7 @@ public class MenuRunner
             new Task41_TaskWhenAll(),
             new Task42_CancellationToken(),
             new Task43_CatchOrder(),
-
+            new Task44_TodoListJson(),
 
 
         };
