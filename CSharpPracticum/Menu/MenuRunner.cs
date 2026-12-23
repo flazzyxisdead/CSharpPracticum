@@ -20,6 +20,20 @@ public class MenuRunner
             // сюда таски по одному
             new Task01_HelloWorld(),
             new Task02_Primitives(),
+            new Task03_Calculator(),
+            new Task04_EvenCheck(),
+
+
+
+
+
+
+
+
+
+
+
+
         };
 
         _level1Menu = new LevelMenu("уровень 1: базовый", level1Tasks);
