@@ -56,6 +56,7 @@ public class MenuRunner
             new Task29_DelegatesEvents(),
             new Task30_FileIo(),
             new Task31_JsonXmlSerialization(),
+            new Task32_RegexValidation(),
         };
 
         _level1Menu = new LevelMenu("Уровень 1: Базовый", level1Tasks);
