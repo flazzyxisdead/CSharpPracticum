@@ -65,6 +65,8 @@ public class MenuRunner
         var level3Tasks = new List<ITask>
         {
             // таски 3 перед коммитом сюда
+            new Task36_ListDuplicates(),
+            new Task37_FibonacciMemo(),
         };
 
         _level1Menu = new LevelMenu("Уровень 1: Базовый", level1Tasks);
