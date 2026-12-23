@@ -43,4 +43,37 @@ git commit -m "merge: resolve conflict in README.md from feature/git-basics"
 ```
 
 ### What I learned
-Научился создавать отдельные ветки под задачи, объединять изменения через merge, находить и вручную убирать маркеры конфликтов (<<<<<<<, =======, >>>>>>>), а также смотреть граф коммитов.
+научился создавать отдельные ветки под задачи, объединять изменения через merge, находить и вручную убирать маркеры конфликтов (<<<<<<<, =======, >>>>>>>), а также смотреть граф коммитов
+
+## Task 35 — Stash, Cherry-Pick, Revert
+### Commands
+```bash
+git stash
+git checkout main && git checkout level-2
+git stash pop
+git cherry-pick b4d6224
+git revert HEAD --no-edit
+```
+
+### Output (git log --graph --oneline -n 15)
+```text
+* 482adc5 Revert "chore: temp commit 2"
+* 08f2ffb chore: temp commit 2
+* ad6c8f1 feat: task 35 - git stash cherry-pick revert task class
+* 0c23094 feat: task 34 - custom exception bank account
+* 9849142 feat: task 33 - custom attribute and reflection
+* 775eb1a feat: task 32 - regex validation and search
+* b231355 feat: task 31 - json and xml serialization
+* 0c47a83 feat: task 30 - file io read write stats
+* 395d574 feat: task 29 - delegates and events temperature sensor
+* be71247 feat: task 28 - linq queries collection
+* 9f7849c feat: task 27 - singleton logger pattern
+* da729a5 feat: task 26 - struct vs class demo
+* 0ff9725 feat: task 25 - shapes interface and sorting
+* df8ce0d feat: task 23 - nullable types and operators
+* b768413 feat: task 22 - params variable arguments
+```
+
+### What I learned
+научился временно прятать незакоммиченные правки через git stash, точечно забирать нужный коммит из другой ветки через cherry-pick и безопасно отменять коммиты через git revert без переписывания истории
+
