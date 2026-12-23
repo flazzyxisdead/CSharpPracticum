@@ -3,95 +3,75 @@
 namespace CSharpPracticum.Tasks.Level2;
 
 /// <summary>
-/// bнтерфейс геометрической фигуры
+/// Интерфейс геометрической фигуры
 /// </summary>
-public interface IShape : IComparable<IShape>
+public interface IShape
 {
-    /// <summary>название фигуры</summary>
-    string Name { get; }
+    /// <summary>Вычисление площади</summary>
+    double Area();
 
-    /// <summary>вычисление площади</summary>
-    double GetArea();
-
-    /// <summary>вычисление периметра</summary>
-    double GetPerimeter();
+    /// <summary>Вычисление периметра</summary>
+    double Perimeter();
 }
 
-/// <summary>круг</summary>
+/// <summary>Круг</summary>
 public class Circle : IShape
 {
-    /// <summary>радиус</summary>
+    /// <summary>Радиус</summary>
     public double Radius { get; }
 
-    /// <summary>название</summary>
-    public string Name => $"Круг (R={Radius})";
-
-    /// <summary>конструктор круга</summary>
+    /// <summary>Конструктор круга</summary>
     public Circle(double radius) => Radius = radius;
 
-    /// <summary>площадь круга</summary>
-    public double GetArea() => Math.PI * Radius * Radius;
+    /// <summary>Площадь круга</summary>
+    public double Area() => Math.PI * Radius * Radius;
 
-    /// <summary>периметр круга</summary>
-    public double GetPerimeter() => 2 * Math.PI * Radius;
+    /// <summary>Периметр круга</summary>
+    public double Perimeter() => 2 * Math.PI * Radius;
 
-    /// <summary>сравнение по площади</summary>
-    public int CompareTo(IShape? other)
-    {
-        if (other == null) return 1;
-        return GetArea().CompareTo(other.GetArea());
-    }
+    /// <summary>Описание фигуры</summary>
+    public override string ToString() => $"Круг (R={Radius})";
 }
 
-/// <summary>прямоугольник</summary>
+/// <summary>Прямоугольник</summary>
 public class Rectangle : IShape
 {
-    /// <summary>ширина</summary>
+    /// <summary>Ширина</summary>
     public double Width { get; }
 
-    /// <summary>высота</summary>
+    /// <summary>Высота</summary>
     public double Height { get; }
 
-    /// <summary>название</summary>
-    public string Name => $"Прямоугольник ({Width}x{Height})";
-
-    /// <summary>конструктор прямоугольника</summary>
+    /// <summary>Конструктор прямоугольника</summary>
     public Rectangle(double width, double height)
     {
         Width = width;
         Height = height;
     }
 
-    /// <summary>площадь прямоугольника</summary>
-    public double GetArea() => Width * Height;
+    /// <summary>Площадь прямоугольника</summary>
+    public double Area() => Width * Height;
 
-    /// <summary>периметр прямоугольника</summary>
-    public double GetPerimeter() => 2 * (Width + Height);
+    /// <summary>Периметр прямоугольника</summary>
+    public double Perimeter() => 2 * (Width + Height);
 
-    /// <summary>сравнение по площади</summary>
-    public int CompareTo(IShape? other)
-    {
-        if (other == null) return 1;
-        return GetArea().CompareTo(other.GetArea());
-    }
+    /// <summary>Описание фигуры</summary>
+    public override string ToString() => $"Прямоугольник ({Width}x{Height})";
 }
 
-/// <summary>треугольник (по трём сторонам)</summary>
+/// <summary>Треугольник</summary>
 public class Triangle : IShape
 {
-    /// <summary>сторона A</summary>
+    /// <summary>Сторона A</summary>
     public double A { get; }
 
-    /// <summary>сторона B</summary>
+    /// <summary>Сторона B</summary>
     public double B { get; }
 
-    /// <summary>сторона C</summary>
+    /// <summary>Сторона C</summary>
     public double C { get; }
 
-    /// <summary>название</summary>
-    public string Name => $"Треугольник ({A}, {B}, {C})";
-
-    /// <summary>кронструктор треугольника</summary>
+    /// <summary>Конструктор треугольника</summary>
     public Triangle(double a, double b, double c)
     {
         A = a;
@@ -99,61 +79,67 @@ public class Triangle : IShape
         C = c;
     }
 
-    /// <summary>площадь по формуле героина</summary>
-    public double GetArea()
+    /// <summary>Площадь по формуле Герона</summary>
+    public double Area()
     {
-        double p = GetPerimeter() / 2;
+        double p = Perimeter() / 2;
         return Math.Sqrt(p * (p - A) * (p - B) * (p - C));
     }
 
-    /// <summary>периметр треугольника</summary>
-    public double GetPerimeter() => A + B + C;
+    /// <summary>Периметр треугольника</summary>
+    public double Perimeter() => A + B + C;
 
-    /// <summary>сравнение по площади</summary>
-    public int CompareTo(IShape? other)
-    {
-        if (other == null) return 1;
-        return GetArea().CompareTo(other.GetArea());
-    }
+    /// <summary>Описание фигуры</summary>
+    public override string ToString() => $"Треугольник ({A},{B},{C})";
 }
 
 /// <summary>
-/// заданка 25 интерфейсы IShape и IComparable
+/// Задание 25: Интерфейс IShape + сортировка фигур
 /// </summary>
 public class Task25_ShapesSorting : ITask
 {
-    public string Title => "интерфейсы: IShape и сортировка фигур";
+    /// <summary>Название задания</summary>
+    public string Title => "Интерфейс IShape + сортировка фигур";
 
-    public string Description => "реализовать фигуры Circle, Rectangle, Triangle с IShape и отсортировать их по площади";
+    /// <summary>Описание задания</summary>
+    public string Description => "Реализовать IShape (Area, Perimeter) для Circle, Rectangle, Triangle и отсортировать 5+ фигур.";
 
-    /// <summary>требования</summary>
+    /// <summary>Требования</summary>
     public string[] Requirements => new[]
     {
-        "интерфейс IShape (Area, Perimeter) и реализация IComparable<IShape>",
-        "классы Circle, Rectangle, Triangle",
-        "отсортировать список фигур по возрастанию площади через List.Sort()"
+        "IShape с методами Area() и Perimeter()",
+        "Классы Circle, Rectangle, Triangle — реализуют IShape",
+        "Создать List<IShape> из 5+ фигур и отсортировать по площади (List.Sort или OrderBy)",
+        "Вывести фигуры с площадями до и после сортировки"
     };
 
-    /// <summary>продсказка</summary>
-    public string Hint => "interface IShape, IComparable<IShape>, List<IShape>.Sort()";
+    /// <summary>Подсказка</summary>
+    public string Hint => "interface IShape, List<IShape>.Sort((a, b) => ...)";
 
-    /// <summary>запуск</summary>
+    /// <summary>Запуск задания</summary>
     public void Run()
     {
         List<IShape> shapes = new List<IShape>
         {
-            new Rectangle(5, 4),      // площадь 20
-            new Circle(2),            // площадь ~12.57
-            new Triangle(3, 4, 5),    // площадь 6
-            new Rectangle(3, 3)       // площадь 9
+            new Rectangle(6, 5),      // 30
+            new Circle(2),            // ~12.57
+            new Triangle(3, 4, 5),    // 6
+            new Rectangle(4, 4),      // 16
+            new Circle(1)             // ~3.14
         };
 
-        shapes.Sort();
-
-        Console.WriteLine("фигуры, отсортированные по возрастанию площади:");
-        foreach (IShape shape in shapes)
+        Console.WriteLine("--- До сортировки ---");
+        foreach (IShape s in shapes)
         {
-            Console.WriteLine($"{shape.Name,-28} | площадь: {shape.GetArea():F2} | периметр: {shape.GetPerimeter():F2}");
+            Console.WriteLine($"{s,-24} | Площадь: {s.Area():F2} | Периметр: {s.Perimeter():F2}");
+        }
+
+        shapes.Sort((a, b) => a.Area().CompareTo(b.Area()));
+
+        Console.WriteLine("\n--- После сортировки по возрастанию площади ---");
+        foreach (IShape s in shapes)
+        {
+            Console.WriteLine($"{s,-24} | Площадь: {s.Area():F2} | Периметр: {s.Perimeter():F2}");
         }
     }
 }
