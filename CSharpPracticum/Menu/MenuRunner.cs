@@ -68,6 +68,7 @@ public class MenuRunner
             new Task36_ListDuplicates(),
             new Task37_FibonacciMemo(),
             new Task38_ListVsLinkedList(),
+            new Task39_YieldEvenGenerator(),
         };
 
         _level1Menu = new LevelMenu("Уровень 1: Базовый", level1Tasks);
