@@ -53,6 +53,7 @@ public class MenuRunner
             new Task26_StructVsClass(),
             new Task27_SingletonLogger(),
             new Task28_LinqQueries(),
+            new Task29_DelegatesEvents(),
         };
 
         _level1Menu = new LevelMenu("Уровень 1: Базовый", level1Tasks);
