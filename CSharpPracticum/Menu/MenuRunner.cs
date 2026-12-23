@@ -41,6 +41,7 @@ public class MenuRunner
         {
             // таски 2 перед коммитом сюда
             new Task16_StringExtensions(),
+            new Task17_StringBuilderBenchmark(),
 
         };
 
