@@ -28,7 +28,7 @@ public class MenuRunner
             new Task08_FizzBuzz(),
             new Task09_ArrayStats(),
             new Task10_Sorting(),
-
+            new Task11_MatrixDiagonal(),
 
 
 
