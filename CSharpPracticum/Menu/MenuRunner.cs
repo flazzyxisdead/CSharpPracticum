@@ -25,7 +25,7 @@ public class MenuRunner
             new Task05_MultiplicationTable(),
             new Task06_DigitSum(),
             new Task07_StringReverse(),
-
+            new Task08_FizzBuzz(),
 
 
 
