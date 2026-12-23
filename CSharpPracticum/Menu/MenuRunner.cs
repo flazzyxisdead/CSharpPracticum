@@ -51,6 +51,7 @@ public class MenuRunner
             new Task24_AnimalsOop(),
             new Task25_ShapesSorting(),
             new Task26_StructVsClass(),
+            new Task27_SingletonLogger(),
         };
 
         _level1Menu = new LevelMenu("Уровень 1: Базовый", level1Tasks);
