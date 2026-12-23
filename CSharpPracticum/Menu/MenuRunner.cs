@@ -72,6 +72,7 @@ public class MenuRunner
             new Task40_AsyncDownload(),
             new Task41_TaskWhenAll(),
             new Task42_CancellationToken(),
+            new Task43_CatchOrder(),
 
 
 
