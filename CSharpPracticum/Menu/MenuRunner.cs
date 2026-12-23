@@ -70,6 +70,11 @@ public class MenuRunner
             new Task38_ListVsLinkedList(),
             new Task39_YieldEvenGenerator(),
             new Task40_AsyncDownload(),
+            new Task41_TaskWhenAll(),
+
+
+
+
         };
 
         _level1Menu = new LevelMenu("Уровень 1: Базовый", level1Tasks);
