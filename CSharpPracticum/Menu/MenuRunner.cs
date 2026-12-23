@@ -27,7 +27,7 @@ public class MenuRunner
             new Task07_StringReverse(),
             new Task08_FizzBuzz(),
             new Task09_ArrayStats(),
-
+            new Task10_Sorting(),
 
 
 
