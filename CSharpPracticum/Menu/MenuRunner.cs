@@ -22,7 +22,7 @@ public class MenuRunner
             new Task02_Primitives(),
             new Task03_Calculator(),
             new Task04_EvenCheck(),
-
+            new Task05_MultiplicationTable(),
 
 
 
