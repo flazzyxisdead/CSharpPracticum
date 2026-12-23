@@ -46,6 +46,7 @@ public class MenuRunner
             new Task19_CustomStackQueue(),
             new Task20_Generics(),
             new Task21_EnumSwitch(),
+            new Task22_ParamsCalculator(),
 
         };
 
