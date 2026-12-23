@@ -1,23 +1,25 @@
 ﻿using CSharpPracticum.Common;
 using CSharpPracticum.Tasks.Level1;
+using CSharpPracticum.Tasks.Level2;
 
 namespace CSharpPracticum.Menu;
 
 /// <summary>
-/// меню практикума
+/// Главное меню практикума
 /// </summary>
 public class MenuRunner
 {
     private readonly LevelMenu _level1Menu;
+    private readonly LevelMenu _level2Menu;
 
     /// <summary>
-    /// инициализация меню и регистрация заданий
+    /// Инициализация меню и регистрация заданий
     /// </summary>
     public MenuRunner()
     {
         var level1Tasks = new List<ITask>
         {
-            // сюда таски по одному
+            /// <summary>таски сюда перед каждым коммитом</summary>
             new Task01_HelloWorld(),
             new Task02_Primitives(),
             new Task03_Calculator(),
@@ -35,23 +37,31 @@ public class MenuRunner
             new Task15_GitBasics()
         };
 
-        _level1Menu = new LevelMenu("уровень 1: базовый", level1Tasks);
+        var level2Tasks = new List<ITask>
+        {
+            // таски 2 перед коммитом сюда
+            new Task16_StringExtensions(),
+
+        };
+
+        _level1Menu = new LevelMenu("Уровень 1: Базовый", level1Tasks);
+        _level2Menu = new LevelMenu("Уровень 2: Средний", level2Tasks);
     }
 
     /// <summary>
-    /// запуск главного цикла меню
+    /// Запуск главного цикла меню
     /// </summary>
     public void Run()
     {
         while (true)
         {
             Console.Clear();
-            Console.WriteLine("=== практикум по C# ===");
-            Console.WriteLine("1. уровень 1 — базовый (задания 1–15)");
-            Console.WriteLine("2. уровень 2 — средний (задания 16–35)");
-            Console.WriteLine("3. уровень 3 — продвинутый (задания 36–50)");
-            Console.WriteLine("0. выход (или 'q')");
-            Console.Write("\nвыберите уровень: ");
+            Console.WriteLine("=== Практикум по C# ===");
+            Console.WriteLine("1. Уровень 1 — Базовый (задания 1–15)");
+            Console.WriteLine("2. Уровень 2 — Средний (задания 16–35)");
+            Console.WriteLine("3. Уровень 3 — Продвинутый (задания 36–50)");
+            Console.WriteLine("0. Выход (или 'q')");
+            Console.Write("\nВыберите уровень: ");
 
             string input = Console.ReadLine()?.Trim().ToLower() ?? "";
             switch (input)
@@ -60,15 +70,17 @@ public class MenuRunner
                     _level1Menu.Show();
                     break;
                 case "2":
+                    _level2Menu.Show();
+                    break;
                 case "3":
-                    Console.WriteLine("уровень пока в разработке. нажмите enter...");
+                    Console.WriteLine("Уровень пока в разработке. Нажмите Enter...");
                     Console.ReadLine();
                     break;
                 case "0":
                 case "q":
                     return;
                 default:
-                    Console.WriteLine("неверный ввод. Нажмите enter...");
+                    Console.WriteLine("Неверный ввод. Нажмите Enter...");
                     Console.ReadLine();
                     break;
             }
