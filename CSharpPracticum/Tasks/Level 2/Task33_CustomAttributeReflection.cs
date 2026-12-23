@@ -1,74 +1,84 @@
-﻿using System.Reflection;
-using CSharpPracticum.Common;
+﻿using CSharpPracticum.Common;
 
 namespace CSharpPracticum.Tasks.Level2;
 
 /// <summary>
-/// Пользовательский атрибут описания класса или свойства
+/// Модель сотрудника для LINQ-запросов
 /// </summary>
-[AttributeUsage(AttributeTargets.Class | AttributeTargets.Property)]
-public class InfoAttribute : Attribute
+public class Employee
 {
-    /// <summary>Текст описания</summary>
-    public string Description { get; }
+    /// <summary>Имя сотрудника</summary>
+    public string Name { get; set; } = "";
 
-    /// <summary>Конструктор атрибута</summary>
-    public InfoAttribute(string description)
-    {
-        Description = description;
-    }
+    /// <summary>Возраст</summary>
+    public int Age { get; set; }
+
+    /// <summary>Зарплата</summary>
+    public decimal Salary { get; set; }
+
+    /// <summary>Отдел</summary>
+    public string Department { get; set; } = "";
 }
 
 /// <summary>
-/// Пример класса с применением собственного атрибута
+/// Задание 33: LINQ: сотрудники (top-3, avg по отделу, фильтр)
 /// </summary>
-[Info("Модель сотрудника компании")]
-public class EmployeeModel
-{
-    /// <summary>Имя сотрудника</summary>
-    [Info("Полное имя сотрудника (ФИО)")]
-    public string FullName { get; set; } = "Иван Иванов";
-
-    /// <summary>Зарплата</summary>
-    [Info("Ежемесячный оклад в рублях")]
-    public decimal Salary { get; set; } = 65000m;
-
-    /// <summary>Свойство без атрибута</summary>
-    public int InternalCode { get; set; } = 101;
-}
-
 public class Task33_CustomAttributeReflection : ITask
 {
-    public string Title => "Свой атрибут + Reflection";
+    /// <summary>Название задания</summary>
+    public string Title => "LINQ: сотрудники (top-3, avg по отделу, фильтр)";
 
-    public string Description => "Создать атрибут [Info(\"...\")], применить к классу и свойствам, прочитать через Reflection.";
+    /// <summary>Описание задания</summary>
+    public string Description => "Выполнить LINQ-запросы по списку из 10+ сотрудников.";
 
     /// <summary>Требования</summary>
     public string[] Requirements => new[]
     {
-        "Создать атрибут InfoAttribute с [AttributeUsage(AttributeTargets.Class | AttributeTargets.Property)]",
-        "Применить к классу и свойствам",
-        "Через Type.GetProperties() и GetCustomAttribute<InfoAttribute>() вывести описания"
+        "Класс Employee: Name, Age, Salary, Department (список из 10+ человек)",
+        "Топ-3 по зарплате (по убыванию)",
+        "Средняя зарплата по каждому отделу (GroupBy + Average)",
+        "Сотрудники старше 30 лет (Where)"
     };
 
     /// <summary>Подсказка</summary>
-    public string Hint => "Attribute, AttributeUsage, typeof(...), GetCustomAttribute<T>";
+    public string Hint => "OrderByDescending, Take, GroupBy, Average, Where";
 
     /// <summary>Запуск задания</summary>
     public void Run()
     {
-        Type type = typeof(EmployeeModel);
-
-        InfoAttribute? classAttr = type.GetCustomAttribute<InfoAttribute>();
-        Console.WriteLine($"Класс: {type.Name} -> Описание: {classAttr?.Description ?? "Нет описания"}\n");
-
-        Console.WriteLine("Свойства класса:");
-        foreach (PropertyInfo prop in type.GetProperties())
+        List<Employee> employees = new List<Employee>
         {
-            InfoAttribute? propAttr = prop.GetCustomAttribute<InfoAttribute>();
-            string desc = propAttr != null ? propAttr.Description : "Атрибут [Info] не задан";
-            Console.WriteLine($"  - {prop.Name} ({prop.PropertyType.Name}): {desc}");
+            new Employee { Name = "Иван Петров", Age = 34, Salary = 120000m, Department = "Разработка" },
+            new Employee { Name = "Анна Сидорова", Age = 27, Salary = 95000m, Department = "Разработка" },
+            new Employee { Name = "Дмитрий Волков", Age = 41, Salary = 150000m, Department = "Разработка" },
+            new Employee { Name = "Елена Морозова", Age = 29, Salary = 75000m, Department = "Дизайн" },
+            new Employee { Name = "Максим Новиков", Age = 36, Salary = 88000m, Department = "Дизайн" },
+            new Employee { Name = "Ольга Козлова", Age = 24, Salary = 60000m, Department = "Маркетинг" },
+            new Employee { Name = "Сергей Лебедев", Age = 38, Salary = 82000m, Department = "Маркетинг" },
+            new Employee { Name = "Наталья Соколова", Age = 31, Salary = 70000m, Department = "Маркетинг" },
+            new Employee { Name = "Артём Попов", Age = 26, Salary = 80000m, Department = "Тестирование" },
+            new Employee { Name = "Мария Фёдорова", Age = 33, Salary = 92000m, Department = "Тестирование" }
+        };
+
+        Console.WriteLine("1. Топ-3 сотрудника по зарплате:");
+        var top3 = employees.OrderByDescending(e => e.Salary).Take(3);
+        foreach (var e in top3)
+        {
+            Console.WriteLine($"   {e.Name} ({e.Department}) — {e.Salary} руб.");
+        }
+
+        Console.WriteLine("\n2. Средняя зарплата по отделам:");
+        var avgByDept = employees.GroupBy(e => e.Department);
+        foreach (var group in avgByDept)
+        {
+            Console.WriteLine($"   {group.Key}: {group.Average(e => e.Salary):F2} руб.");
+        }
+
+        Console.WriteLine("\n3. Сотрудники старше 30 лет:");
+        var over30 = employees.Where(e => e.Age > 30);
+        foreach (var e in over30)
+        {
+            Console.WriteLine($"   {e.Name}, {e.Age} лет ({e.Department})");
         }
     }
 }
- 
