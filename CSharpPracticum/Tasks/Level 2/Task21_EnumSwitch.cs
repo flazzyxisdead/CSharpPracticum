@@ -3,83 +3,77 @@
 namespace CSharpPracticum.Tasks.Level2;
 
 /// <summary>
-/// ппречисление статусов заказа
+/// Перечисление дней недели
 /// </summary>
-public enum OrderStatus
+public enum DayOfWeekCustom
 {
-    /// <summary>новый заказ</summary>
-    New,
-    /// <summary>в обработке</summary>
-    Processing,
-    /// <summary>отравлен</summary>
-    Shipped,
-    /// <summary>доставлен</summary>
-    Delivered,
-    /// <summary>отменён</summary>
-    Cancelled
+    /// <summary>Понедельник</summary>
+    Monday,
+    /// <summary>Вторник</summary>
+    Tuesday,
+    /// <summary>Среда</summary>
+    Wednesday,
+    /// <summary>Четверг</summary>
+    Thursday,
+    /// <summary>Пятница</summary>
+    Friday,
+    /// <summary>Суббота</summary>
+    Saturday,
+    /// <summary>Воскресенье</summary>
+    Sunday
 }
 
 /// <summary>
-/// 21 заданка - enum и switch
+/// Задание 21: enum дни недели
 /// </summary>
 public class Task21_EnumSwitch : ITask
 {
-    public string Title => "Enum + switch (статусы заказа)";
+    /// <summary>Название задания</summary>
+    public string Title => "enum дни недели";
 
-    public string Description => "создать перечисление OrderStatus и вывести описание и допустимые переходы для статуса";
+    /// <summary>Описание задания</summary>
+    public string Description => "Описать дни недели через enum и определить тип дня (будний/выходной) и русское название.";
 
-    /// <summary>ьтребования</summary>
+    /// <summary>Требования</summary>
     public string[] Requirements => new[]
     {
-        "создать enum OrderStatus (New, Processing, Shipped, Delivered, Cancelled)",
-        "реализовать метод получения описания и допустимых следующих статусов через switch",
-        "проверить ввод через Enum.TryParse (без учёта регистра)"
+        "enum DayOfWeekCustom { Monday, ..., Sunday }",
+        "Метод IsWeekend(DayOfWeekCustom day) — true для субботы и воскресенья",
+        "Метод GetRussianName(DayOfWeekCustom day) — возвращает название на русском",
+        "Продемонстрировать на всех 7 днях"
     };
 
-    /// <summary>подсказка</summary>
-    public string Hint => "enum, Enum.TryParse(..., true, out ...), switch";
+    /// <summary>Подсказка</summary>
+    public string Hint => "enum, Enum.GetValues, switch";
 
-    /// <summary>Запуск</summary>
+    /// <summary>Запуск задания</summary>
     public void Run()
     {
-        Console.WriteLine("доступные статусы: New, Processing, Shipped, Delivered, Cancelled");
-        Console.Write("введи статус заказа: ");
-        string input = Console.ReadLine()?.Trim() ?? "";
-
-        if (Enum.TryParse<OrderStatus>(input, true, out OrderStatus status) && Enum.IsDefined(typeof(OrderStatus), status))
+        foreach (DayOfWeekCustom day in Enum.GetValues(typeof(DayOfWeekCustom)))
         {
-            PrintStatusInfo(status);
-        }
-        else
-        {
-            Console.WriteLine("ошибка: неизвестный статус заказа");
+            string rusName = GetRussianName(day);
+            string type = IsWeekend(day) ? "Выходной" : "Будний день";
+            Console.WriteLine($"{day,-10} -> {rusName,-12} ({type})");
         }
     }
 
-    private void PrintStatusInfo(OrderStatus status)
+    private bool IsWeekend(DayOfWeekCustom day)
     {
-        switch (status)
+        return day == DayOfWeekCustom.Saturday || day == DayOfWeekCustom.Sunday;
+    }
+
+    private string GetRussianName(DayOfWeekCustom day)
+    {
+        switch (day)
         {
-            case OrderStatus.New:
-                Console.WriteLine("описание: заказ создан и ожидает обработки");
-                Console.WriteLine("следующие статусы: Processing, Cancelled");
-                break;
-            case OrderStatus.Processing:
-                Console.WriteLine("описание: заказ собирается на складе");
-                Console.WriteLine("следующие статусы: Shipped, Cancelled");
-                break;
-            case OrderStatus.Shipped:
-                Console.WriteLine("описание: заказ передан в доставку");
-                Console.WriteLine("следующие статусы: Delivered");
-                break;
-            case OrderStatus.Delivered:
-                Console.WriteLine("описание: заказ успешно вручён клиенту");
-                Console.WriteLine("следующие статусы: нет (конечный статус)");
-                break;
-            case OrderStatus.Cancelled:
-                Console.WriteLine("описание: заказ отменён");
-                Console.WriteLine("следующие статусы: нет (конечный статус)");
-                break;
+            case DayOfWeekCustom.Monday: return "Понедельник";
+            case DayOfWeekCustom.Tuesday: return "Вторник";
+            case DayOfWeekCustom.Wednesday: return "Среда";
+            case DayOfWeekCustom.Thursday: return "Четверг";
+            case DayOfWeekCustom.Friday: return "Пятница";
+            case DayOfWeekCustom.Saturday: return "Суббота";
+            case DayOfWeekCustom.Sunday: return "Воскресенье";
+            default: return "Неизвестно";
         }
     }
 }
