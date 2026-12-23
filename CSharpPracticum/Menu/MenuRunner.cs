@@ -24,7 +24,7 @@ public class MenuRunner
             new Task04_EvenCheck(),
             new Task05_MultiplicationTable(),
             new Task06_DigitSum(),
-
+            new Task07_StringReverse(),
 
 
 
