@@ -32,8 +32,7 @@ public class MenuRunner
             new Task12_Palindrome(),
             new Task13_WordFrequency(),
             new Task14_AgeCalculator(),
-
-
+            new Task15_GitBasics()
         };
 
         _level1Menu = new LevelMenu("уровень 1: базовый", level1Tasks);
