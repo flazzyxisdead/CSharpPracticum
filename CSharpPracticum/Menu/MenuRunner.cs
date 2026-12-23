@@ -74,7 +74,7 @@ public class MenuRunner
             new Task42_CancellationToken(),
             new Task43_CatchOrder(),
             new Task44_TodoListJson(),
-
+            new Task45_LibraryAndTests(),
 
         };
 
