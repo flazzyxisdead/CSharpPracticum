@@ -31,7 +31,7 @@ public class MenuRunner
             new Task11_MatrixDiagonal(),
             new Task12_Palindrome(),
             new Task13_WordFrequency(),
-
+            new Task14_AgeCalculator(),
 
 
         };
