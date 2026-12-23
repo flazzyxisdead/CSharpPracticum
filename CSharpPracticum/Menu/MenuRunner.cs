@@ -52,6 +52,7 @@ public class MenuRunner
             new Task25_ShapesSorting(),
             new Task26_StructVsClass(),
             new Task27_SingletonLogger(),
+            new Task28_LinqQueries(),
         };
 
         _level1Menu = new LevelMenu("Уровень 1: Базовый", level1Tasks);
