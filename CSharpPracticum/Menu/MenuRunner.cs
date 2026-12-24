@@ -1,4 +1,5 @@
 ﻿using CSharpPracticum.Common;
+using CSharpPracticum.Database;
 using CSharpPracticum.Tasks.Level1;
 using CSharpPracticum.Tasks.Level2;
 using CSharpPracticum.Tasks.Level3;
@@ -13,6 +14,7 @@ public class MenuRunner
     private readonly LevelMenu _level1Menu;
     private readonly LevelMenu _level2Menu;
     private readonly LevelMenu _level3Menu;
+    private readonly LevelMenu _dbMenu;
 
     /// <summary>
     /// Инициализация меню и регистрация заданий
@@ -64,7 +66,6 @@ public class MenuRunner
 
         var level3Tasks = new List<ITask>
         {
-            // таски 3 перед коммитом сюда
             new Task36_ListDuplicates(),
             new Task37_FibonacciMemo(),
             new Task38_ListVsLinkedList(),
@@ -82,9 +83,17 @@ public class MenuRunner
             new Task50_GitBisect()
         };
 
+        var dbTasks = new List<ITask>
+        {
+            new DbTask28_SelectEmployees(),
+            new DbTask29_InsertEmployee(),
+            new DbTask30_DepartmentReport()
+        };
+
         _level1Menu = new LevelMenu("Уровень 1: Базовый", level1Tasks);
         _level2Menu = new LevelMenu("Уровень 2: Средний", level2Tasks);
         _level3Menu = new LevelMenu("Уровень 3: Продвинутый", level3Tasks);
+        _dbMenu = new LevelMenu("Практикум по БД (задания 28–30)", dbTasks);
     }
 
     /// <summary>
@@ -99,6 +108,7 @@ public class MenuRunner
             Console.WriteLine("1. Уровень 1 — Базовый (задания 1–15)");
             Console.WriteLine("2. Уровень 2 — Средний (задания 16–35)");
             Console.WriteLine("3. Уровень 3 — Продвинутый (задания 36–50)");
+            Console.WriteLine("4. Практикум по БД (задания 28–30)");
             Console.WriteLine("0. Выход (или 'q')");
             Console.Write("\nВыберите уровень: ");
 
@@ -113,6 +123,9 @@ public class MenuRunner
                     break;
                 case "3":
                     _level3Menu.Show();
+                    break;
+                case "4":
+                    _dbMenu.Show();
                     break;
                 case "0":
                 case "q":
