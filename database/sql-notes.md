@@ -477,3 +477,43 @@ ORDER BY AvgDeptSalary DESC;
 ### Вывод
 Освоил табличные выражения `WITH (CTE)` для структурирования сложных выборок.
 
+
+## Task 26 — CASE: условная логика в SELECT
+### Запрос
+```sql
+SELECT 
+    EmployeeName,
+    Salary,
+    CASE 
+        WHEN Salary > 60000 THEN 'High'
+        WHEN Salary BETWEEN 40000 AND 60000 THEN 'Medium'
+        ELSE 'Low'
+    END AS SalaryLevel,
+    HireDate,
+    CASE 
+        WHEN YEAR(HireDate) < 2020 THEN 'Senior'
+        WHEN YEAR(HireDate) BETWEEN 2020 AND 2022 THEN 'Mid'
+        ELSE 'Junior'
+    END AS Tenure
+FROM Employees;
+```
+### Результат
+Для всех 9 сотрудников корректно рассчитаны категории уровня зарплаты (`High`, `Medium`, `Low`) и грейда по году найма (`Senior`, `Mid`, `Junior`), пустых значений `NULL` нет.
+### Вывод
+Научился добавлять вычисляемые категориальные столбцы в выборку с помощью оператора `CASE WHEN ... THEN ... ELSE ... END`.
+
+## Task 27 — Работа с датами: DATEADD, DATEDIFF, FORMAT
+### Запрос
+```sql
+SELECT 
+    EmployeeName,
+    FORMAT(HireDate, 'dd.MM.yyyy') AS FormattedHireDate,
+    DATEDIFF(YEAR, HireDate, GETDATE()) AS YearsWorked,
+    DATEDIFF(MONTH, HireDate, GETDATE()) AS MonthsWorked,
+    FORMAT(DATEADD(YEAR, 1, HireDate), 'dd.MM.yyyy') AS OneYearAnniversary
+FROM Employees;
+```
+### Результат
+Для каждого сотрудника выведена дата найма в формате `dd.MM.yyyy`, стаж в полных годах и месяцах, а также дата годовщины через 1 год после трудоустройства.
+### Вывод
+Освоил функции работы с датами в T-SQL: `DATEDIFF`, `DATEADD` и `FORMAT`.
