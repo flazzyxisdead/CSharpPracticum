@@ -170,3 +170,77 @@ ORDER BY d.DepartmentName ASC, e.EmployeeName ASC, p.ProjectName ASC;
 ### Вывод
 Отработал последовательное соединение 4 таблиц через связующую таблицу многие-ко-многим (`EmployeeProjects`).
 
+
+## Task 11 — Self-join: иерархия руководителей
+### Запрос
+```sql
+SELECT 
+    e.EmployeeName AS EmployeeName,
+    m.EmployeeName AS ManagerName
+FROM Employees e
+LEFT JOIN Employees m ON e.ManagerId = m.EmployeeId;
+```
+### Результат
+Возвращено 10 строк: у 4 сотрудников (Иван Петров, Мария Кузнецова, Дмитрий Орлов, Наталья Соколова) выведены имена их руководителей, у остальных 6 руководителей `ManagerName = NULL`.
+### Вывод
+Научился соединять таблицу саму с собой (`LEFT JOIN` с разными псевдонимами) для построения иерархии «сотрудник — руководитель».
+
+## Task 12 — Подзапросы в WHERE
+### Запрос
+```sql
+SELECT EmployeeName, Salary FROM Employees WHERE Salary > (SELECT AVG(Salary) FROM Employees);
+SELECT EmployeeName, Salary FROM Employees WHERE Salary = (SELECT MAX(Salary) FROM Employees);
+```
+### Результат
+- Выше средней зарплаты (58900.00): 4 сотрудника (Анна Иванова, Пётр Сидоров, Ольга Смирнова, Алексей Лебедев).
+- Максимальная зарплата: 1 сотрудник — Алексей Лебедев (90000.00).
+### Вывод
+Освоил использование скалярных подзапросов внутри условия `WHERE`.
+
+## Task 13 — Скалярные подзапросы в SELECT
+### Запрос
+```sql
+SELECT 
+    e.EmployeeName,
+    e.Salary,
+    e.DepartmentId,
+    ROUND(e.Salary - (
+        SELECT AVG(e2.Salary) 
+        FROM Employees e2 
+        WHERE e2.DepartmentId = e.DepartmentId
+    ), 2) AS DiffFromDeptAvg
+FROM Employees e;
+```
+### Результат
+Для каждого из 10 сотрудников вычислено отклонение его зарплаты от среднего показателя по его отделу (например, у Петра Сидорова +12000.00 в отделе 1, у Алексея Лебедева 0.00 в отделе 4).
+### Вывод
+Научился писать коррелированные скалярные подзапросы в списке столбцов `SELECT`.
+
+## Task 14 — EXISTS / NOT EXISTS
+### Запрос
+```sql
+SELECT e.EmployeeId, e.EmployeeName FROM Employees e WHERE EXISTS (SELECT 1 FROM EmployeeProjects ep WHERE ep.EmployeeId = e.EmployeeId);
+SELECT e.EmployeeId, e.EmployeeName FROM Employees e WHERE NOT EXISTS (SELECT 1 FROM EmployeeProjects ep WHERE ep.EmployeeId = e.EmployeeId);
+```
+### Результат
+- `EXISTS` вернул 9 сотрудников, задействованных хотя бы в одном проекте.
+- `NOT EXISTS` вернул 1 сотрудника без проектов (Наталья Соколова), что полностью совпало с результатом Задания 9 через `LEFT JOIN`.
+### Вывод
+Разобрался в проверке существования связанных записей через коррелированные подзапросы `EXISTS` и `NOT EXISTS`.
+
+## Task 15 — UNION / UNION ALL
+### Запрос
+```sql
+SELECT EmployeeId, EmployeeName, Salary, HireDate FROM Employees WHERE Salary > 60000
+UNION
+SELECT EmployeeId, EmployeeName, Salary, HireDate FROM Employees WHERE HireDate < '2022-01-01';
+
+SELECT EmployeeId, EmployeeName, Salary, HireDate FROM Employees WHERE Salary > 60000
+UNION ALL
+SELECT EmployeeId, EmployeeName, Salary, HireDate FROM Employees WHERE HireDate < '2022-01-01';
+```
+### Результат
+- `UNION` вернул **7** уникальных строк.
+- `UNION ALL` вернул **11** строк, так как 4 сотрудника (Анна Иванова, Пётр Сидоров, Ольга Смирнова, Алексей Лебедев) попали под оба условия одновременно и продублировались.
+### Вывод
+На практике увидел разницу между `UNION` (удаляет дубликаты) и `UNION ALL` (объединяет все строки как есть).
