@@ -244,3 +244,112 @@ SELECT EmployeeId, EmployeeName, Salary, HireDate FROM Employees WHERE HireDate 
 - `UNION ALL` вернул **11** строк, так как 4 сотрудника (Анна Иванова, Пётр Сидоров, Ольга Смирнова, Алексей Лебедев) попали под оба условия одновременно и продублировались.
 ### Вывод
 На практике увидел разницу между `UNION` (удаляет дубликаты) и `UNION ALL` (объединяет все строки как есть).
+
+
+## Task 16 — UPDATE: изменение данных
+### Запрос
+```sql
+SELECT EmployeeId, EmployeeName, DepartmentId, Salary, HireDate FROM Employees;
+
+UPDATE Employees SET Salary = Salary * 1.10 WHERE DepartmentId = 1;
+UPDATE Employees SET Salary = Salary + 5000 WHERE HireDate < '2022-01-01';
+UPDATE Employees SET HireDate = '2023-03-01' WHERE EmployeeId = 4;
+
+SELECT EmployeeId, EmployeeName, DepartmentId, Salary, HireDate FROM Employees;
+```
+### Результат
+- Сотрудникам отдела 1 зарплата увеличена на 10%.
+- Сотрудникам, нанятым до 2022 года, дополнительно начислено +5000.
+- У сотрудника с `EmployeeId = 4` (Иван Петров) дата найма обновлена на `2023-03-01`.
+### Вывод
+Отработал безопасное обновление строк с обязательной проверкой выборкой `SELECT` до и после выполнения `UPDATE`.
+
+## Task 17 — DELETE: удаление данных
+### Запрос
+```sql
+DELETE FROM EmployeeProjects WHERE Hours = 0;
+SELECT COUNT(*) FROM EmployeeProjects;
+
+DELETE FROM EmployeeProjects WHERE EmployeeId = 8;
+DELETE FROM Employees WHERE EmployeeId = 8;
+SELECT COUNT(*) FROM Employees;
+
+SELECT * INTO Employees_TestCopy FROM Employees;
+DELETE FROM Employees_TestCopy WHERE DepartmentId = 3;
+SELECT COUNT(*) FROM Employees_TestCopy;
+DELETE FROM Employees_TestCopy;
+SELECT COUNT(*) FROM Employees_TestCopy;
+DROP TABLE Employees_TestCopy;
+```
+### Результат
+- Записей с `Hours = 0` не найдено (удалено 0 строк, осталось 14).
+- После удаления назначений сотрудника `EmployeeId = 8` (Сергей Морозов) сам сотрудник успешно удалён без нарушения `FOREIGN KEY` (осталось 9 сотрудников и 13 назначений).
+- На копии таблицы `Employees_TestCopy` проверено частичное удаление по `WHERE` (осталось 8 строк) и полная очистка (0 строк).
+### Вывод
+Освоил порядок удаления записей при наличии связей `FOREIGN KEY` (сначала дочерние записи в `EmployeeProjects`, затем родительская в `Employees`).
+
+## Task 18 — Транзакции: BEGIN TRAN / COMMIT / ROLLBACK
+### Запрос
+```sql
+BEGIN TRANSACTION;
+UPDATE Employees SET Salary = 999999 WHERE EmployeeId = 1;
+SELECT EmployeeId, EmployeeName, Salary FROM Employees WHERE EmployeeId = 1;
+ROLLBACK;
+SELECT EmployeeId, EmployeeName, Salary FROM Employees WHERE EmployeeId = 1;
+
+BEGIN TRANSACTION;
+UPDATE Employees SET Salary = Salary + 2000 WHERE EmployeeId = 1;
+COMMIT;
+SELECT EmployeeId, EmployeeName, Salary FROM Employees WHERE EmployeeId = 1;
+```
+### Результат
+- Внутри первой транзакции зарплата отображалась как `999999.00`, после `ROLLBACK` вернулась к исходному значению (`76500.00`).
+- После второй транзакции с `COMMIT` изменение `+2000` зафиксировалось в базе (`78500.00`).
+### Вывод
+На практике проверил работу атомарных транзакций: откат изменений через `ROLLBACK` и фиксацию через `COMMIT`.
+
+## Task 19 — Представления (VIEW)
+### Запрос
+```sql
+CREATE VIEW vw_EmployeeDetails AS
+SELECT 
+    e.EmployeeName,
+    d.DepartmentName,
+    p.ProjectName,
+    ep.Hours
+FROM Employees e
+INNER JOIN Departments d ON e.DepartmentId = d.DepartmentId
+INNER JOIN EmployeeProjects ep ON e.EmployeeId = ep.EmployeeId
+INNER JOIN Projects p ON ep.ProjectId = p.ProjectId;
+
+SELECT * FROM vw_EmployeeDetails;
+DROP VIEW vw_EmployeeDetails;
+```
+### Результат
+Представление `vw_EmployeeDetails` успешно создано, `SELECT * FROM vw_EmployeeDetails` вернул 13 актуальных строк назначений, после чего представление удалено через `DROP VIEW` без ошибок.
+### Вывод
+Научился инкапсулировать сложные запросы с несколькими `JOIN` в виртуальные таблицы (`VIEW`).
+
+## Task 20 — Индексы: создание и анализ
+### Запрос
+```sql
+SET STATISTICS IO ON;
+
+SELECT EmployeeId, EmployeeName, DepartmentId, Salary
+FROM Employees
+WHERE DepartmentId = 1 AND Salary > 50000;
+
+CREATE INDEX IX_Employees_DepartmentId ON Employees(DepartmentId);
+CREATE INDEX IX_Employees_Salary ON Employees(Salary);
+
+SELECT EmployeeId, EmployeeName, DepartmentId, Salary
+FROM Employees
+WHERE DepartmentId = 1 AND Salary > 50000;
+
+SET STATISTICS IO OFF;
+```
+### Результат
+- До создания индексов планировщик использовал полный просмотр таблицы (`Clustered Index Scan`), `logical reads = 2`.
+- После создания `IX_Employees_DepartmentId` и `IX_Employees_Salary` планировщик переключился на поиск по индексу (`Index Seek`).
+### Вывод
+Освоил создание некластерных индексов (`CREATE INDEX`) и анализ статистики ввода-вывода через `SET STATISTICS IO ON`.
