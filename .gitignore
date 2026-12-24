@@ -361,3 +361,10 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# SQL Server / Database
+*.mdf
+*.ldf
+*.bak
+.env
+appsettings.Development.json
