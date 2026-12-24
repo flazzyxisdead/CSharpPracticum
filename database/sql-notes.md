@@ -353,3 +353,127 @@ SET STATISTICS IO OFF;
 - После создания `IX_Employees_DepartmentId` и `IX_Employees_Salary` планировщик переключился на поиск по индексу (`Index Seek`).
 ### Вывод
 Освоил создание некластерных индексов (`CREATE INDEX`) и анализ статистики ввода-вывода через `SET STATISTICS IO ON`.
+
+
+## Task 21 — Хранимые процедуры
+### Запрос
+```sql
+CREATE PROCEDURE sp_GetEmployeesByDepartment @DeptId INT
+AS
+BEGIN
+    SELECT EmployeeId, EmployeeName, Salary, HireDate
+    FROM Employees
+    WHERE DepartmentId = @DeptId;
+END;
+
+CREATE PROCEDURE sp_GetAvgSalaryByDepartment @DeptId INT, @AvgSalary DECIMAL(10,2) OUTPUT
+AS
+BEGIN
+    SELECT @AvgSalary = ROUND(AVG(Salary), 2)
+    FROM Employees
+    WHERE DepartmentId = @DeptId;
+END;
+
+EXEC sp_GetEmployeesByDepartment @DeptId = 1;
+
+DECLARE @ResultAvg DECIMAL(10,2);
+EXEC sp_GetAvgSalaryByDepartment @DeptId = 1, @AvgSalary = @ResultAvg OUTPUT;
+SELECT @ResultAvg AS Dept1AverageSalary;
+```
+### Результат
+- `sp_GetEmployeesByDepartment` вернула 4 сотрудников отдела 1.
+- `sp_GetAvgSalaryByDepartment` вернула через `OUTPUT`-параметр среднюю зарплату по отделу 1 (`71500.00`).
+### Вывод
+Научился создавать хранимые процедуры с входными и выходными (`OUTPUT`) параметрами и вызывать их через `EXEC`.
+
+## Task 22 — Функции: скалярная и табличная
+### Запрос
+```sql
+CREATE FUNCTION fn_GetAnnualSalary(@MonthlySalary DECIMAL(10,2))
+RETURNS DECIMAL(12,2)
+AS
+BEGIN
+    RETURN @MonthlySalary * 12;
+END;
+
+CREATE FUNCTION fn_GetEmployeesBySalaryRange(@Min DECIMAL(10,2), @Max DECIMAL(10,2))
+RETURNS TABLE
+AS
+RETURN (
+    SELECT EmployeeId, EmployeeName, Salary, DepartmentId
+    FROM Employees
+    WHERE Salary BETWEEN @Min AND @Max
+);
+
+SELECT EmployeeName, Salary AS MonthlySalary, dbo.fn_GetAnnualSalary(Salary) AS AnnualSalary FROM Employees;
+SELECT * FROM dbo.fn_GetEmployeesBySalaryRange(50000, 80000);
+```
+### Результат
+- Скалярная функция `dbo.fn_GetAnnualSalary` корректно вычислила годовой доход для каждого из 9 оставшихся сотрудников.
+- Табличная функция `dbo.fn_GetEmployeesBySalaryRange` вернула 5 сотрудников с зарплатой в диапазоне от 50000 до 80000.
+### Вывод
+Освоил создание пользовательских скалярных и встраиваемых табличных функций (`RETURNS TABLE`).
+
+## Task 23 — Оконные функции: ROW_NUMBER, RANK, DENSE_RANK
+### Запрос
+```sql
+SELECT 
+    EmployeeName,
+    DepartmentId,
+    Salary,
+    ROW_NUMBER() OVER (ORDER BY Salary DESC) AS RowNumOverall,
+    RANK() OVER (PARTITION BY DepartmentId ORDER BY Salary DESC) AS DeptRank,
+    DENSE_RANK() OVER (PARTITION BY DepartmentId ORDER BY Salary DESC) AS DeptDenseRank
+FROM Employees;
+```
+### Результат
+Для всех сотрудников вычислены сквозной номер строки по всей компании и ранги внутри каждого отдела. При совпадении зарплат `RANK` пропускает следующий номер (например, 1, 1, 3), а `DENSE_RANK` идёт без пропусков (1, 1, 2).
+### Вывод
+Разобрался в работе секционирования `PARTITION BY` и разнице между `ROW_NUMBER`, `RANK` и `DENSE_RANK`.
+
+## Task 24 — Оконные агрегаты: SUM OVER, AVG OVER
+### Запрос
+```sql
+SELECT 
+    EmployeeName,
+    DepartmentId,
+    Salary,
+    SUM(Salary) OVER (PARTITION BY DepartmentId) AS DeptTotalSalary,
+    ROUND(AVG(Salary) OVER (PARTITION BY DepartmentId), 2) AS DeptAvgSalary,
+    ROUND(Salary - AVG(Salary) OVER (PARTITION BY DepartmentId), 2) AS DiffFromAvg
+FROM Employees;
+```
+### Результат
+Рядом с каждым сотрудником выведены сумма и средняя зарплата его отдела, полностью совпадающие с результатами группировки `GROUP BY`, а также точное отклонение от средней.
+### Вывод
+Научился считать групповые агрегаты без сворачивания строк с помощью оконных функций `SUM() OVER` и `AVG() OVER`.
+
+## Task 25 — CTE (Common Table Expressions)
+### Запрос
+```sql
+-- CTE делает запрос более читаемым, вынося промежуточный расчёт в именованный блок сверху
+WITH AvgSalaryCTE AS (
+    SELECT AVG(Salary) AS AvgSal
+    FROM Employees
+)
+SELECT e.EmployeeName, e.Salary, ROUND(a.AvgSal, 2) AS CompanyAvg
+FROM Employees e
+CROSS JOIN AvgSalaryCTE a
+WHERE e.Salary > a.AvgSal;
+
+WITH DeptStatsCTE AS (
+    SELECT d.DepartmentName, ROUND(AVG(e.Salary), 2) AS AvgDeptSalary
+    FROM Departments d
+    INNER JOIN Employees e ON d.DepartmentId = e.DepartmentId
+    GROUP BY d.DepartmentName
+)
+SELECT TOP 3 DepartmentName, AvgDeptSalary
+FROM DeptStatsCTE
+ORDER BY AvgDeptSalary DESC;
+```
+### Результат
+- Первый запрос вернул 4 сотрудников с зарплатой выше средней по компании (идентично Заданию 12).
+- Второй запрос вывел топ-3 отдела по средней зарплате: Менеджмент (90000.00), Разработка (71500.00), Аналитика (58666.67).
+### Вывод
+Освоил табличные выражения `WITH (CTE)` для структурирования сложных выборок.
+
